@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-py"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             Int        @id @default(autoincrement())
+  email          String     @unique
+  name           String?
+  hashedPassword String     // bcrypt hash
+  isActive       Boolean    @default(true)
+  role           String     @default("user") // user, admin, interviewer
+  createdAt      DateTime   @default(now())
+
+  resumes   Resume[]
+  answers   Answer[]
+  qaHistory QAHistory[]
+}
+
+model Resume {
+  id        Int      @id @default(autoincrement())
+  filename  String
+  content   String
+  createdAt DateTime @default(now())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model JobDescription {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+
+  questions Question[]
+}
+
+model Question {
+  id             Int      @id @default(autoincrement())
+  description    String
+  jobId          Int
+  jobDescription JobDescription @relation(fields: [jobId], references: [id])
+  createdAt      DateTime @default(now())
+
+  answers Answer[]
+}
+
+model Answer {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  questionId Int
+  answerText String
+  score      Int?
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id])
+  question Question @relation(fields: [questionId], references: [id])
+}
+
+model QAHistory {
+  id        Int      @id @default(autoincrement())
+  question  String
+  answer    String
+  createdAt DateTime @default(now())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+}
